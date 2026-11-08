@@ -17,7 +17,8 @@
   tr.section td { font-weight: bold; background: #f2f2f2; }
   tr.total td { font-weight: bold; border-top: 1px solid #333; }
   .notes { margin-top: 10px; font-size: 8pt; }
-  footer { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 7.5pt; color: #555; border-top: 1px solid #ccc; padding-top: 3px; }
+  footer { position: fixed; bottom: -12mm; left: 0; right: 30mm; font-size: 7.5pt; color: #555; border-top: 1px solid #ccc; padding-top: 3px; }
+  @if (count($table['columns']) > 8) body { font-size: 7.5pt; } th { font-size: 6.5pt; } @endif
 </style>
 </head>
 <body>

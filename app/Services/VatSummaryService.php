@@ -25,10 +25,18 @@ class VatSummaryService
     public function summary(int $year, int $quarter): array
     {
         $from = CarbonImmutable::create($year, ($quarter - 1) * 3 + 1, 1);
-        $to = $from->addMonths(2)->endOfMonth();
+
+        return ['year' => $year, 'quarter' => $quarter] + $this->forRange($from->toDateString(), $from->addMonths(2)->endOfMonth()->toDateString());
+    }
+
+    /** The same summary for any date range (the books of accounts tie out against it); months may be partial. */
+    public function forRange(string $fromDate, string $toDate): array
+    {
+        $from = CarbonImmutable::parse($fromDate)->startOfDay();
+        $to = CarbonImmutable::parse($toDate)->startOfDay();
 
         $months = [];
-        for ($m = $from; $m <= $to; $m = $m->addMonth()) {
+        for ($m = $from->startOfMonth(); $m <= $to; $m = $m->addMonth()) {
             $months[$m->format('Y-m')] = $this->emptyBucket() + ['month' => $m->format('Y-m')];
         }
         $other = [];
@@ -88,8 +96,6 @@ class VatSummaryService
         $total = $this->finish(array_reduce($months, fn ($sum, $b) => $this->add($sum, $b), $this->emptyBucket()));
 
         return [
-            'year' => $year,
-            'quarter' => $quarter,
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
             'vat_registered' => Company::current()?->vat_registered,
