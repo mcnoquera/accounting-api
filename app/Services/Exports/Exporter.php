@@ -71,10 +71,10 @@ class Exporter
             'money' => fn (int $cents) => self::pesos($cents, true),
         ])->render();
 
-        return $this->renderHtml($html, count($table['columns']) > 5);
+        return $this->renderHtml($html, count($table['columns']) > 5, pageNumbers: true);
     }
 
-    public function renderHtml(string $html, bool $landscape = false): string
+    public function renderHtml(string $html, bool $landscape = false, bool $pageNumbers = false): string
     {
         $options = new Options;
         $options->setIsRemoteEnabled(false); // never fetch external resources while rendering
@@ -83,6 +83,14 @@ class Exporter
         $pdf->loadHtml($html, 'UTF-8');
         $pdf->setPaper('A4', $landscape ? 'landscape' : 'portrait');
         $pdf->render();
+
+        if (! $pageNumbers) {
+            return $pdf->output();
+        }
+        // Page numbers in the bottom-right corner, beside the footer.
+        $canvas = $pdf->getCanvas();
+        $font = $pdf->getFontMetrics()->getFont('DejaVu Sans');
+        $canvas->page_text($canvas->get_width() - 110, $canvas->get_height() - 34, 'Page {PAGE_NUM} of {PAGE_COUNT}', $font, 7.5, [0.33, 0.33, 0.33]);
 
         return $pdf->output();
     }

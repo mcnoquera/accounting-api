@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BooksController;
 use App\Http\Controllers\Api\V1\CompanyController;
 use App\Http\Controllers\Api\V1\ContactController;
 use App\Http\Controllers\Api\V1\ExportController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Api\V1\SalesInvoiceController;
 use App\Http\Controllers\Api\V1\TaxCodeController;
 use App\Http\Controllers\Api\V1\TransferController;
 use App\Http\Controllers\Api\V1\UserController;
+use App\Services\BooksOfAccountsService;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -90,6 +92,9 @@ Route::prefix('v1')->group(function () {
             Route::get('{report}/export', [ExportController::class, 'report'])
                 ->whereIn('report', ['trial-balance', 'balance-sheet', 'income-statement', 'vat-summary', 'aging', 'withholding', 'withholding-payees', 'percentage-tax']);
         });
+
+        Route::get('books/{book}', [BooksController::class, 'show'])->whereIn('book', array_keys(BooksOfAccountsService::BOOKS));
+        Route::get('books/{book}/export', [BooksController::class, 'export'])->whereIn('book', array_keys(BooksOfAccountsService::BOOKS));
 
         Route::prefix('audit')->group(function () {
             Route::get('logs', [AuditController::class, 'logs']);
